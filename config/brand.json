@@ -1,0 +1,113 @@
+{
+  "name": "A.I.R Development Consultancy",
+  "initial": "A",
+  "tagline": "Digital gift vouchers for shops, salons, restaurants and bakeries",
+  "pdfTagline": "DIGITAL GIFT VOUCHERS",
+  "headline": "Give something they'll truly love this Christmas",
+  "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months.",
+  "season": "auto",
+  "seasonStarts": {
+    "christmas": "11-01",
+    "sale": "12-27",
+    "newyear": "12-31",
+    "winter": "01-07"
+  },
+  "seasonText": {
+    "sale": {
+      "headline": "One last lovely gift before the year ends",
+      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+    },
+    "newyear": {
+      "headline": "Start their new year with a treat",
+      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, so it's never too late to say Happy New Year."
+    },
+    "winter": {
+      "headline": "Give them something to look forward to",
+      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+    }
+  },
+  "sale": {
+    "approvedForLivePayments": false,
+    "offers": [
+      {
+        "value": 100,
+        "price": 80
+      },
+      {
+        "value": 150,
+        "price": 120
+      }
+    ]
+  },
+  "codePrefix": "AIR",
+  "phone": "",
+  "website": "",
+  "email": "",
+  "colors": {
+    "accent": "#24483B",
+    "voucherBg": "#1F3D33",
+    "gold": "#D0AE70",
+    "cream": "#F3EFE6",
+    "amount": "#F6E2B8",
+    "soft": "#D9D1C0"
+  },
+  "amounts": [
+    25,
+    50,
+    75,
+    100,
+    150
+  ],
+  "customMin": 10,
+  "customMax": 500,
+  "spendLine": "To spend on anything you like",
+  "treatmentsLabel": "Something special",
+  "treatments": [],
+  "validityMonths": 12,
+  "terms": "Valid for 12 months from issue on any product or service. Can be used across more than one visit. No cash alternative. Lost vouchers can be reissued with proof of purchase.",
+  "regions": {
+    "mu": {
+      "currency": "mur",
+      "symbol": "Rs ",
+      "timeZone": "Indian/Mauritius",
+      "headline": "Give a little island sunshine this Christmas",
+      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months.",
+      "seasonText": {
+        "sale": {
+          "headline": "One last sunny gift before the year ends",
+          "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+        },
+        "newyear": {
+          "headline": "Start their new year with sunshine",
+          "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, so it's never too late to say Happy New Year."
+        },
+        "winter": {
+          "headline": "Give them a summer treat",
+          "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+        }
+      },
+      "amounts": [
+        500,
+        1000,
+        1500,
+        2500,
+        5000
+      ],
+      "customMin": 250,
+      "customMax": 15000,
+      "sale": {
+        "approvedForLivePayments": false,
+        "offers": [
+          {
+            "value": 2500,
+            "price": 2000
+          },
+          {
+            "value": 5000,
+            "price": 4000
+          }
+        ]
+      }
+    }
+  }
+}

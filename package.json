@@ -1,0 +1,22 @@
+{
+  "name": "air-festive",
+  "version": "1.0.0",
+  "description": "AIR online gift voucher system: Stripe checkout, instant PDF vouchers by email, live owner dashboard and redemption.",
+  "main": "server.js",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "nodemailer": "^10.6.3",
+    "pdfkit": "^0.15.2",
+    "qrcode": "^1.5.4",
+    "stripe": "^17.5.0"
+  }
+}
