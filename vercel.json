@@ -8,7 +8,7 @@
   "functions": {
     "api/index.js": {
       "maxDuration": 30,
-      "includeFiles": "{config/**,lib/**,node_modules/pdfkit/js/data/**}"
+      "includeFiles": "{config/**,lib/**,lunave/**,public/lunave_template/img/logo-light.png,node_modules/pdfkit/js/data/**}"
     }
   },
   "rewrites": [
@@ -31,6 +31,22 @@
     {
       "source": "/v/:code",
       "destination": "/voucher"
+    },
+    {
+      "source": "/lunave_template/api/(.*)",
+      "destination": "/api"
+    },
+    {
+      "source": "/lunave_template/v/:code/pdf",
+      "destination": "/api"
+    },
+    {
+      "source": "/lunave_template/v/:code/qr.png",
+      "destination": "/api"
+    },
+    {
+      "source": "/lunave_template/v/:code",
+      "destination": "/lunave_template/voucher"
     }
   ],
   "headers": [
@@ -81,6 +97,19 @@
         {
           "key": "X-Robots-Tag",
           "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/lunave_template(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        },
+        {
+          "key": "Cache-Control",
+          "value": "private, no-cache"
         }
       ]
     }

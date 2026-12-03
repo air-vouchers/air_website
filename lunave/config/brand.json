@@ -1,0 +1,158 @@
+{
+  "name": "Lunavé Clinic",
+  "initial": "L",
+  "tagline": "Laser | Skin | Aesthetics",
+  "pdfTagline": "LASER | SKIN | AESTHETICS",
+  "headline": "Give them a glow this Christmas",
+  "intro": "Gift cards for facials, laser and brows at Lunavé, Fitzrovia. Pick one, write your note, and it arrives by email in seconds.",
+  "countries": [
+    "uk"
+  ],
+  "openingPopup": false,
+  "season": "auto",
+  "seasonStarts": {
+    "christmas": "11-01",
+    "sale": "12-26",
+    "newyear": "12-26",
+    "winter": "12-26"
+  },
+  "seasonText": {
+    "winter": {
+      "headline": "Give them a glow",
+      "intro": "Gift cards for facials, laser and brows at Lunavé, Fitzrovia. Pick one, write your note, and it arrives by email in seconds."
+    }
+  },
+  "sale": {
+    "approvedForLivePayments": false,
+    "offers": []
+  },
+  "codePrefix": "LUN",
+  "phone": "07903 409741",
+  "website": "lunaveclinic.com",
+  "email": "info@lunaveclinic.com",
+  "colors": {
+    "accent": "#6E5647",
+    "voucherBg": "#4A3429",
+    "gold": "#D3B68C",
+    "cream": "#F5F0EA",
+    "amount": "#F3E3C6",
+    "soft": "#E0D4C4"
+  },
+  "amounts": [
+    50,
+    75,
+    100,
+    150,
+    250
+  ],
+  "customMin": 20,
+  "customMax": 500,
+  "spendLine": "For facials, laser or permanent make-up",
+  "treatmentsLabel": "Treatments",
+  "treatments": [
+    {
+      "id": "led",
+      "name": "The Little Glow",
+      "what": "Red LED light therapy",
+      "price": 20,
+      "time": "",
+      "img": "/lunave_template/img/led.jpg",
+      "tags": "facial",
+      "why": "A small, warm thank you."
+    },
+    {
+      "id": "glass-express",
+      "name": "Glass Skin Express",
+      "what": "Korean Glass Skin Hydrofacial Express",
+      "price": 75,
+      "time": "30 min",
+      "img": "/lunave_template/img/face.jpg",
+      "tags": "facial",
+      "why": "A quick way to fresh, dewy skin."
+    },
+    {
+      "id": "hydra-express",
+      "name": "The Hydrofacial",
+      "what": "Hydrofacial Express",
+      "price": 89,
+      "time": "30 min",
+      "img": "/lunave_template/img/hydra.jpg",
+      "tags": "facial",
+      "why": "Easy to love, and done in a lunch break."
+    },
+    {
+      "id": "hydra-deluxe",
+      "name": "The Deluxe Glow",
+      "what": "Hydrofacial Deluxe with LED light",
+      "price": 119,
+      "time": "45 min",
+      "img": "/lunave_template/img/deluxe.jpg",
+      "tags": "facial",
+      "why": "More time, more glow, and LED light too."
+    },
+    {
+      "id": "smooth",
+      "name": "Smooth Start",
+      "what": "Laser hair removal, underarms and bikini",
+      "price": 120,
+      "time": "1 session",
+      "img": "/lunave_template/img/smooth.jpg",
+      "tags": "laser",
+      "why": "One session on the Soprano Titanium."
+    },
+    {
+      "id": "carbon",
+      "name": "The Carbon Peel",
+      "what": "Laser Carbon Peeling Facial",
+      "price": 150,
+      "time": "45 min",
+      "img": "/lunave_template/img/carbon.jpg",
+      "tags": "facial laser",
+      "why": "For the friend who has tried every facial."
+    },
+    {
+      "id": "glass-signature",
+      "name": "The Glass Skin Hour",
+      "what": "Korean Glass Skin Hydrofacial Signature",
+      "price": 150,
+      "time": "60 min",
+      "img": "/lunave_template/img/glass.jpg",
+      "tags": "facial",
+      "why": "A full hour, just for them."
+    },
+    {
+      "id": "for-two",
+      "name": "Glow for Two",
+      "what": "Two Hydrofacial Express treatments",
+      "price": 178,
+      "time": "2 x 30 min",
+      "img": "/lunave_template/img/lounge.jpg",
+      "tags": "facial two",
+      "why": "Go together: mums, sisters, best friends."
+    },
+    {
+      "id": "lip-blush",
+      "name": "The Lip Blush",
+      "what": "Lip Blush",
+      "price": 350,
+      "time": "",
+      "img": "/lunave_template/img/lips.jpg",
+      "tags": "brows",
+      "why": "Soft colour that lasts. A big birthday gift."
+    },
+    {
+      "id": "brows",
+      "name": "The Brow Gift",
+      "what": "Microblading",
+      "price": 400,
+      "time": "",
+      "img": "/lunave_template/img/brows.jpg",
+      "tags": "brows",
+      "why": "Natural brows, drawn stroke by stroke."
+    }
+  ],
+  "validityMonths": 12,
+  "terms": "DRAFT TERMS. Valid 12 months. Booking needed. Some treatments need a consultation or patch test. Not for anti-wrinkle treatments or fillers. No cash alternative.",
+  "address": "52 Tottenham Street, Fitzrovia, London",
+  "booking": "https://lunaveclinic.salonized.com/widget_bookings/new"
+}
