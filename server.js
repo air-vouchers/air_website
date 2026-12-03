@@ -12,18 +12,21 @@ const bookings = require('./lib/bookings');
 const seasons = require('./lib/season');
 const regions = require('./lib/region');
 const guard = require('./lib/guard');
+const ticket = require('./lib/ticket');
+const { STATELESS } = ticket; // Vercel: nothing can be saved
 
 const PORT = process.env.PORT || 3001;
-const BASE_URL = (process.env.BASE_URL || `http://localhost:${PORT}`).replace(/\/$/, '');
+const BASE_URL = ((STATELESS && /localhost/.test(process.env.BASE_URL || '') ? '' : process.env.BASE_URL) || (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : `http://localhost:${PORT}`)).replace(/\/$/, '');
 const OWNER_PIN = String(process.env.OWNER_PIN || '2580');
-const STRIPE_KEY = process.env.STRIPE_SECRET_KEY || '';
+// real payments need storage, so without it the site always stays a demo
+const STRIPE_KEY = STATELESS ? '' : process.env.STRIPE_SECRET_KEY || '';
 const stripe = STRIPE_KEY ? require('stripe')(STRIPE_KEY) : null;
 // demo = no Stripe keys (payment is simulated); test = Stripe test keys; live = real money
 const MODE = stripe ? (STRIPE_KEY.startsWith('sk_live') ? 'live' : 'test') : 'demo';
 
 const HTTPS = BASE_URL.startsWith('https://');
 // on the internet (Render, live payments or a https address): weak PINs are refused
-const PUBLIC = Boolean(process.env.RENDER) || process.env.NODE_ENV === 'production' || MODE === 'live' || HTTPS;
+const PUBLIC = Boolean(process.env.RENDER || process.env.VERCEL) || process.env.NODE_ENV === 'production' || MODE === 'live' || HTTPS;
 const PIN_OK = !PUBLIC || (OWNER_PIN.length >= 8 && new Set(OWNER_PIN).size >= 4);
 const PASS_OK = String(process.env.BOOKINGS_PASSWORD || '').length >= 8;
 
@@ -95,7 +98,7 @@ function statusOf(o) {
 const publicOrder = (o) => ({
   code: o.code, region: regions.pick(brand, o.region), value: o.value, item: o.item, line: o.line, to: o.to, from: o.from, msg: o.msg,
   issuedAt: o.issuedAt, expiresAt: o.expiresAt, status: statusOf(o), mode: o.mode, season: o.season,
-  pdfUrl: `/v/${o.code}/pdf`, voucherUrl: `/v/${o.code}`,
+  ref: o.ref || o.code, pdfUrl: `/v/${o.ref || o.code}/pdf`, voucherUrl: `/v/${o.ref || o.code}`,
 });
 const buyerOrder = (o) => ({ ...publicOrder(o), emailedTo: o.emailedTo, emailStatus: o.emailStatus }); // only for the person who paid
 const ownerOrder = (o) => ({ ...buyerOrder(o), paid: o.paid ?? o.value, buyerEmail: o.buyerEmail, redeemedAt: o.redeemedAt });
@@ -162,7 +165,7 @@ function fulfil(input) {
       issuedAt: issued.toISOString(), expiresAt: expires.toISOString(),
       redeemedAt: null, emailStatus: 'pending',
     };
-    store.add(order);
+    if (STATELESS) { order.ref = ticket.make(order); order.qrRef = ticket.make(order, { msg: '' }); } else store.add(order); // a shorter link keeps the QR code easy to scan
     try {
       const pdf = await buildVoucherPdf(order, brandOf(order.region), BASE_URL);
       const cc = input.sendTo === 'them' && input.email && input.email !== deliverTo ? input.email : undefined;
@@ -172,7 +175,7 @@ function fulfil(input) {
       console.error('Voucher email failed:', e.message);
       order.emailStatus = 'failed';
     }
-    store.update(order);
+    if (!STATELESS) store.update(order);
     broadcast('sale', ownerOrder(order));
     console.log(`Voucher ending ${order.code.slice(-4)} issued: ${money(order.value, order.region)} (${order.mode}, email ${order.emailStatus})`);
     return order;
@@ -218,7 +221,7 @@ app.get('/api/config', (req, res) => {
     region: brand.region,
     countries: allBrand.countries || ['uk'],
     popup: Boolean(allBrand.openingPopup),
-    mode: MODE,
+    mode: MODE, storage: !STATELESS,
     ...seasons.info(brand, seasonFor(brand, req.query.season), MODE === 'live'),
     emailConfigured: mailer.isConfigured(),
     brand: {
@@ -243,7 +246,7 @@ app.post('/api/checkout', async (req, res, next) => {
       // nothing is charged here, so stop anyone using the demo to send lots of email
       if (!guard.allow(`buy:${req.ip}`, 20) || !guard.allow(`buy:${input.recipientEmail || input.email}`, 10) || !guard.allow('buy:all', 150)) throw httpErr(429, 'The demo has had a lot of orders. Please try again in an hour.');
       const order = await fulfil({ ...input, ...sel, paid: sel.price, season, region, sessionId: 'demo_' + crypto.randomUUID(), mode: 'demo' });
-      return res.json({ demo: true, sessionId: order.sessionId });
+      return res.json({ demo: true, sessionId: order.sessionId, ...(STATELESS ? { order: ownerOrder(order) } : {}) });
     }
     const back = MODE !== 'live' && seasons.SEASONS.includes(req.body.season) ? `&season=${req.body.season}&region=${region}` : `&region=${region}`; // keep a theme preview
     const session = await stripe.checkout.sessions.create({
@@ -293,7 +296,7 @@ app.get('/api/order', async (req, res, next) => {
 
 // Voucher codes work like cash, so wrong codes are counted: 40 wrong in an hour and that address is blocked.
 function findVoucher(req) {
-  const o = store.findByCode(normCode(req.params.code)), key = `code:${req.ip}`;
+  const o = (STATELESS && ticket.read(req.params.code)) || store.findByCode(normCode(req.params.code)), key = `code:${req.ip}`;
   if (guard.used(key) >= 40) throw httpErr(429, 'Too many wrong codes. Try again in an hour.');
   if (!o) guard.count(key, guard.HOUR);
   return o;
@@ -310,7 +313,7 @@ app.get('/v/:code/pdf', async (req, res, next) => {
     const o = findVoucher(req);
     if (!o) return res.status(404).type('text').send('Voucher not found');
     if (!guard.allow(`pdf:${req.ip}`, 120)) throw httpErr(429, 'Too many requests. Please try again later.');
-    const pdf = await buildVoucherPdf(o, brandOf(o.region), BASE_URL);
+    const pdf = await buildVoucherPdf(STATELESS && o.ref ? { ...o, qrRef: ticket.make(o, { msg: '' }) } : o, brandOf(o.region), BASE_URL);
     res.set({ 'Content-Type': 'application/pdf', 'Content-Disposition': `inline; filename="voucher-${o.code}.pdf"` });
     res.send(pdf);
   } catch (e) {
@@ -323,7 +326,7 @@ app.get('/v/:code/qr.png', async (req, res, next) => {
     const o = findVoucher(req);
     if (!o) return res.status(404).end();
     if (!guard.allow(`qr:${req.ip}`, 300)) throw httpErr(429, 'Too many requests. Please try again later.');
-    const png = await QRCode.toBuffer(`${BASE_URL}/v/${o.code}`, {
+    const png = await QRCode.toBuffer(`${BASE_URL}/v/${STATELESS && o.ref ? ticket.make(o, { msg: '' }) : o.code}`, {
       margin: 1, width: 240, color: { dark: brand.colors.voucherBg, light: brand.colors.cream },
     });
     res.set({ 'Content-Type': 'image/png', 'Cache-Control': 'private, max-age=3600' });
@@ -356,7 +359,11 @@ app.post('/api/book', async (req, res, next) => {
     if (!guard.allow(`book:${req.ip}`, 6) || !guard.allow(`book:${lead.email}`, 2, 24 * guard.HOUR) || !guard.allow('book:all', 30)) throw httpErr(429, 'Too many requests. Please try again in an hour.');
     lead.start = bookings.startOf(lead.day, lead.time).toISOString();
     const saved = bookings.add(lead);
-    const [you, guest] = await Promise.all([mailer.sendLead, mailer.sendInvite].map((send) => send(saved, bookings.MINUTES).then((r) => (r.sent ? 'sent' : 'not set up'), (e) => { console.error('Booking email failed:', e.message); return 'failed'; })));
+    const tell = (send) => send(saved, bookings.MINUTES).then((r) => (r.sent ? 'sent' : 'not set up'), (e) => { console.error('Booking email failed:', e.message); return 'failed'; });
+    const you = await tell(mailer.sendLead);
+    // with no storage that email is the only record, so never say "booked" unless it went
+    if (STATELESS && you !== 'sent') throw httpErr(502, 'We could not send your booking. Please try again in a few minutes.');
+    const guest = await tell(mailer.sendInvite);
     bookings.update(saved.id, { emailToYou: you, inviteToGuest: guest });
     res.json({ ok: true, invited: guest === 'sent' });
   } catch (e) {
@@ -368,6 +375,7 @@ app.get('/api/slots', (req, res) => res.json({ days: bookings.free() }));
 
 // Bookings hold people's contact details, so they have their own password and never use the demo dashboard PIN.
 app.get('/api/bookings', (req, res) => {
+  if (STATELESS) return res.status(503).json({ error: 'Bookings are sent to your email. They are not kept on this website.' });
   if (!PASS_OK) return res.status(503).json({ error: 'Set BOOKINGS_PASSWORD (8 characters or more) in .env, then restart.' });
   const r = guard.tryLogin('bookings', req.ip, req.get('x-password') || '', process.env.BOOKINGS_PASSWORD);
   if (r === 'locked') return res.status(429).json({ error: 'Too many wrong tries. Wait 15 minutes.' });
@@ -387,6 +395,12 @@ function ownerAuth(req, res, next) {
 app.get('/api/owner/sales', ownerAuth, (req, res) => res.json({ sales: store.all().map(ownerOrder) }));
 
 app.post('/api/owner/redeem', ownerAuth, (req, res) => {
+  if (STATELESS) { // the browser remembers what was redeemed; this only proves the voucher and the PIN are genuine
+    const v = ticket.read(req.body.code) || store.findByCode(normCode(req.body.code));
+    if (!v) return res.status(404).json({ ok: false, error: 'Scan the QR code on the voucher to check it.' });
+    if (v.redeemedAt || new Date(v.expiresAt) < new Date()) return res.status(409).json({ ok: false, error: 'That voucher has been used or has expired.' });
+    return res.json({ ok: true, order: ownerOrder({ ...v, redeemedAt: new Date().toISOString() }) });
+  }
   const code = normCode(req.body && req.body.code);
   if (!code) return res.status(400).json({ ok: false, error: 'Type a voucher code first.' });
   const o = store.findByCode(code);
@@ -405,6 +419,7 @@ app.post('/api/owner/redeem', ownerAuth, (req, res) => {
 });
 
 app.get('/api/owner/stream', ownerAuth, (req, res) => {
+  if (STATELESS) return res.status(404).json({ error: 'Live updates are not available here.' });
   if (streams.size >= 20) return res.status(429).json({ error: 'Too many dashboards are open.' });
   res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-store, no-transform', Connection: 'keep-alive', 'X-Accel-Buffering': 'no' });
   res.flushHeaders();
@@ -434,6 +449,10 @@ app.use((err, req, res, next) => {
   res.status(status).json({ error: err.expose ? err.message : 'Something went wrong on our side. Please try again.' });
 });
 
+module.exports = app;
+if (require.main === module) start();
+
+function start() {
 // on your own computer, only that computer can open the site (HOST=0.0.0.0 to try it on your phone)
 const server = app.listen(PORT, process.env.HOST || (PUBLIC ? '0.0.0.0' : '127.0.0.1'), () => {
   console.log(`Gift vouchers for ${brand.name} running at ${BASE_URL}`);
@@ -446,3 +465,4 @@ const server = app.listen(PORT, process.env.HOST || (PUBLIC ? '0.0.0.0' : '127.0
 server.headersTimeout = 15000;
 server.requestTimeout = 30000;
 server.maxConnections = 500;
+}

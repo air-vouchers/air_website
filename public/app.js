@@ -284,7 +284,7 @@
         }),
       });
       if (r.url) { window.location.href = r.url; return; }
-      if (r.demo) await showSuccess(r.sessionId);
+      if (r.demo) await showSuccess(r.sessionId, r.order);
     } catch (e) {
       showError(e.message);
     }
@@ -292,9 +292,10 @@
     render();
   }
 
-  async function showSuccess(sessionId) {
+  async function showSuccess(sessionId, ready) {
+    if (ready) window.AIR.demoSales.put(ready); // no storage on the server: this browser keeps the demo sale
     $('confirm').showModal();
-    let order = null, failure = '';
+    let order = ready || null, failure = '';
     for (let i = 0; i < 8 && !order && !failure; i++) {
       try { order = await api(`/api/order?session_id=${encodeURIComponent(sessionId)}`); }
       catch (e) {

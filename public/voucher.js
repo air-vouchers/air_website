@@ -24,6 +24,8 @@
     $('brand-name').textContent = brand.name;
     try {
       const o = await api(`/api/voucher/${encodeURIComponent(code)}`);
+      const used = cfg.storage === false && window.AIR.demoSales.all().find((x) => x.code === o.code && x.status === 'redeemed');
+      if (used) o.status = 'redeemed';
       $('card').innerHTML = cardHTML(brand, o);
       $('pdf').href = o.pdfUrl;
       $('actions').hidden = false;
@@ -34,7 +36,8 @@
         m.className = 'redeem-msg';
         m.textContent = 'Checking…';
         try {
-          const r = await api('/api/owner/redeem', { method: 'POST', headers: { 'x-owner-pin': $('pin').value.trim() }, body: JSON.stringify({ code: o.code }) });
+          const r = await api('/api/owner/redeem', { method: 'POST', headers: { 'x-owner-pin': $('pin').value.trim() }, body: JSON.stringify({ code: o.ref }) });
+          if (cfg.storage === false) window.AIR.demoSales.put(r.order);
           m.className = 'redeem-msg ok';
           m.textContent = `Redeemed. ${money2(r.order.value, r.order.region)} (${r.order.item}) for ${r.order.to}.`;
           showStatus(r.order);

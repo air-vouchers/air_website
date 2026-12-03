@@ -84,7 +84,7 @@
   function cardHTML(brand, o, opts = {}) {
     const toHtml = toHTML(o);
     const qr = o.code && !opts.hideQr
-      ? `<img src="/v/${encodeURIComponent(o.code)}/qr.png" alt="QR code for voucher ${esc(o.code)}">`
+      ? `<img src="/v/${encodeURIComponent(o.ref || o.code)}/qr.png" alt="QR code for voucher ${esc(o.code)}">`
       : '<div class="qr-placeholder">QR CODE<br>AFTER<br>PAYMENT</div>';
     const code = opts.typeCode ? '' : esc(o.code || `${brand.codePrefix}-XXXX-XXXX`);
     return `<div class="voucher" role="group" aria-label="Gift voucher">
@@ -146,5 +146,13 @@
     return data;
   }
 
-  window.AIR = { get region() { return region; }, setRegion, esc, money, money2, fmtDate, preview, loadConfig, applyBrand, toHTML, cardHTML, typeInto, countTo, api };
+  // Demo sales kept in this browser, for hosts with no storage. The dashboard in another tab sees them straight away.
+  const demoSales = {
+    KEY: 'airDemoSales',
+    all() { try { const l = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(l) ? l : []; } catch { return []; } },
+    put(o) { try { localStorage.setItem(this.KEY, JSON.stringify([o, ...this.all().filter((x) => x.code !== o.code)].slice(0, 50))); } catch { /* private window */ } },
+    merge(list) { const mine = this.all(), codes = mine.map((x) => x.code); return [...mine, ...list.filter((x) => !codes.includes(x.code))].sort((a, b) => new Date(b.issuedAt) - new Date(a.issuedAt)); },
+  };
+
+  window.AIR = { get region() { return region; }, setRegion, esc, money, money2, fmtDate, preview, loadConfig, applyBrand, toHTML, cardHTML, typeInto, countTo, api, demoSales };
 })();

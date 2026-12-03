@@ -5,7 +5,7 @@
   let pin = '';
   let sales = [];
   let es = null;
-  let brand = null;
+  let brand = null, storage = true;
 
   function savePin(p) { try { sessionStorage.setItem('airOwnerPin', p); } catch { /* ignore */ } }
   function loadPin() { try { return sessionStorage.getItem('airOwnerPin') || ''; } catch { return ''; } }
@@ -17,7 +17,7 @@
     const action = s.status === 'active' ? `<button class="btn small" data-redeem="${esc(s.code)}">Redeem</button>` : '';
     const label = { active: 'Active', redeemed: 'Redeemed', expired: 'Expired' }[s.status];
     return `<tr class="${isNew ? 'new' : ''}" data-code="${esc(s.code)}">
-<td class="code"><a href="/v/${encodeURIComponent(s.code)}" target="_blank" rel="noopener">${esc(s.code)}</a>${sample}</td>
+<td class="code"><a href="/v/${encodeURIComponent(s.ref || s.code)}" target="_blank" rel="noopener">${esc(s.code)}</a>${sample}</td>
 <td>${fmtDate(s.issuedAt)}</td><td>${esc(s.item)}</td><td class="num">${money2(s.value, s.region)}${s.paid < s.value ? `<span class="tag">paid ${money2(s.paid, s.region)}</span>` : ''}</td>
 <td>${esc(s.to)}</td><td>${esc(s.from || '')}</td><td>${esc(s.emailedTo || '')}</td>
 <td><span class="pill ${s.status}">${label}</span></td><td>${action}</td></tr>`;
@@ -61,6 +61,16 @@
 
   // live updates. The PIN goes in a header, never in the web address (addresses end up in logs).
   async function connect() {
+    if (!storage) { // demo without storage: sales made in this browser arrive from its other tabs
+      window.addEventListener('storage', (e) => {
+        if (e.key !== window.AIR.demoSales.KEY) return;
+        const before = sales, had = before.map((x) => x.code);
+        sales = window.AIR.demoSales.merge(before);
+        const fresh = sales.find((x) => !had.includes(x.code));
+        renderTable(fresh && fresh.code); renderStats(Boolean(fresh)); if (fresh) toast(fresh);
+      });
+      return;
+    }
     if (es) es.abort();
     const mine = es = new AbortController();
     const on = {
@@ -98,7 +108,10 @@
     m.className = 'redeem-msg';
     m.textContent = 'Checking…';
     try {
-      const r = await authed('/api/owner/redeem', { method: 'POST', body: JSON.stringify({ code }) });
+      const plain = (x) => x.toUpperCase().replace(/[^A-Z0-9]/g, ''), mine = !storage && sales.find((x) => x.code === code || plain(x.code) === plain(code) || plain(x.code).slice(-8) === plain(code));
+      if (mine && mine.status === 'redeemed') throw new Error(`${mine.code} was already redeemed. Don't accept it again.`);
+      const r = await authed('/api/owner/redeem', { method: 'POST', body: JSON.stringify({ code: mine ? mine.ref : code }) });
+      if (!storage) window.AIR.demoSales.put(r.order);
       upsert(r.order); renderTable(); renderStats(false);
       m.className = 'redeem-msg ok';
       m.textContent = `✓ Valid. ${money2(r.order.value, r.order.region)} (${r.order.item}) for ${r.order.to}. Now marked as redeemed.`;
@@ -111,7 +124,7 @@
 
   async function openDash() {
     const data = await authed('/api/owner/sales');
-    sales = data.sales;
+    sales = storage ? data.sales : window.AIR.demoSales.merge(data.sales);
     $('gate').hidden = true;
     $('dash').hidden = false;
     renderTable(); renderStats(false); connect();
@@ -120,7 +133,7 @@
   async function init() {
     try {
       const cfg = await window.AIR.loadConfig();
-      brand = cfg.brand;
+      brand = cfg.brand; storage = cfg.storage !== false;
       applyBrand(brand);
       document.title = `${brand.name} Voucher Dashboard`;
       $('brand-name').textContent = brand.name;
