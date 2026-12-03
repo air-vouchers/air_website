@@ -38,7 +38,6 @@ app.set('trust proxy', Number(process.env.TRUST_PROXY ?? (PUBLIC ? 1 : 0)));
 app.set('query parser', 'simple');
 app.disable('x-powered-by');
 app.use(guard.headers(HTTPS));
-app.use('/lunave_template', require('./lunave/server')); // private preview for one client
 
 // ---------- helpers ----------
 function httpErr(status, message) {
