@@ -17,8 +17,9 @@
   const fmtDate = (d) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
 
   const preview = query.get('season') || '';
-  const loadConfig = async () => {
-    const cfg = await api(`/api/config?region=${region || 'uk'}${preview ? `&season=${encodeURIComponent(preview)}` : ''}`);
+  const loadConfig = async (old) => { // old: an existing voucher keeps its own country, even a switched-off one
+    const cfg = await api(`/api/config?region=${region || 'uk'}${old ? '&voucher=1' : ''}${preview ? `&season=${encodeURIComponent(preview)}` : ''}`);
+    region = cfg.region; // a country that is switched off falls back to the UK
     document.documentElement.dataset.region = cfg.region;
     document.documentElement.dataset.season = cfg.season;
     return cfg;

@@ -1,7 +1,9 @@
 # A.I.R Festive Special
 
 An online gift voucher shop for independent businesses:
-- **Shop page** (`/`): customers choose an amount or a named gift, personalise it and pay with Stripe.
+- **Main site** (`/`): the A.I.R website for UK businesses, with a live demo, prices and a Book a demo form.
+- **Bookings** (`/bookings`): demo requests. Set `BOOKINGS_PASSWORD` first. It is separate from the demo dashboard PIN. Each booking emails you (`BOOKINGS_EMAIL`) and sends the guest a calendar invite, once `SMTP_USER` and `SMTP_PASS` are set. Demo times are `SLOTS` in `lib/bookings.js`.
+- **Live demo shop** (on the main page): customers choose an amount or a named gift, personalise it and pay with Stripe.
 - **Instant voucher**: a unique code plus a branded PDF, emailed within seconds.
 - **Owner dashboard** (`/owner`, PIN protected): every sale appears live, with totals and one-click redemption.
 - **Voucher page** (`/v/CODE`): opened by scanning the QR code on the voucher. Shows whether it's valid, and staff can redeem it with the PIN.
@@ -18,7 +20,7 @@ cp .env.example .env      # on Windows: copy .env.example .env
 npm start
 ```
 
-Open http://localhost:3001 for the shop and http://localhost:3001/owner for the dashboard (PIN `2580`).
+Open http://localhost:3001 for the shop and http://localhost:3001/owner for the dashboard (the `OWNER_PIN` you set in `.env`).
 
 With no Stripe keys it runs in **demo mode**: payment is simulated, and everything else (codes, PDF, dashboard, redemption) is real.
 
@@ -43,7 +45,7 @@ In test mode, pay with card `4242 4242 4242 4242`, any future expiry date and an
 2. Go to https://dashboard.render.com, then **New → Web Service**, and pick the repo. Render reads `render.yaml`.
 3. Add the environment variables:
    - `BASE_URL`: your Render address, e.g. `https://air-gift-vouchers.onrender.com` (you'll see it after the first deploy; add it, then redeploy)
-   - `OWNER_PIN`: a 4–6 digit PIN
+   - `OWNER_PIN`: a secret of 8 characters or more (letters and numbers). Shorter ones are refused on the internet
    - `STRIPE_SECRET_KEY`: `sk_test_...`
    - `SMTP_USER`: the Gmail address
    - `SMTP_PASS`: the 16-letter app password
@@ -103,6 +105,8 @@ In demo and Stripe test mode, use the Theme menu at the top of the shop (or add 
 ## Countries
 
 Visitors first choose the UK or Mauritius. The choice lasts until the tab is closed; **Change country** asks again. Links with `?region=uk` or `?region=mu` skip the question.
+
+Only the UK is switched on: `"countries": ["uk"]` in `config/brand.json`. To bring Mauritius back, change it to `["uk", "mu"]` and restart. Prices are in `public/index.html` (plans and tables) and `public/site.js` (presents, package finder). The 3D scenes for those sections are in `public/festive3d.js`. The opening gift popup is off: set `"openingPopup": true` in `config/brand.json` to bring it back.
 
 Mauritius settings are under `regions.mu` in `config/brand.json`: amounts, headlines, sale offers and time zone. They replace the main (UK) settings. The landing page is `public/mauritius.js` and the winter globe is `public/island3d.js`. The opening screen is a notification with a 3D gift (`public/entry3d.js`), over short films of the two 3D scenes in `public/entry/`. The films are recordings, so they do not update when a scene changes. The Mauritius street is Place d'Armes in Port Louis, with the Macondé coast road as a second view. Prices are checked on the server for each country.
 

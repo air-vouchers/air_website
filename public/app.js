@@ -231,7 +231,7 @@
       const s = document.createElement('label');
       s.className = 'theme-pick';
       s.innerHTML = `Theme <select>${[['', 'By date'], ['christmas', 'Christmas'], ['sale', 'End-of-year sale'], ['newyear', 'New Year'], ['winter', cfg.region === 'mu' ? 'Summer' : 'Winter']].map(([v, n]) => `<option value="${v}"${v === window.AIR.preview ? ' selected' : ''}>${n}</option>`).join('')}</select>`;
-      s.querySelector('select').addEventListener('change', (e) => { location.href = e.target.value ? `/?season=${e.target.value}` : '/'; });
+      s.querySelector('select').addEventListener('change', (e) => { location.href = e.target.value ? `/?season=${e.target.value}#buy` : '/#buy'; });
       $('mode-bar').appendChild(s);
     }
     tickSeason(); setInterval(tickSeason, 1000);
@@ -323,6 +323,14 @@
   const entry = $('entry');
   let box = null; // the 3D gift
   function welcome() {
+    const solo = cfg.countries.length < 2;
+    entry.classList.toggle('solo', solo);
+    if (!solo) { // several countries open: the notification asks where the visitor is from
+      $('entry-hook').textContent = 'One gift. Two very different worlds inside. Yours depends on one answer.'; $('entry-p').textContent = 'Are you from the UK or Mauritius?';
+      const [u, m] = entry.querySelectorAll('[data-region]'); u.querySelector('b').textContent = 'United Kingdom'; u.querySelector('small').textContent = 'Open it in pounds'; m.hidden = false; m.querySelector('.shot').innerHTML = '<img src="/entry/mu.jpg" alt="">';
+      const v = entry.querySelector('.mu video'); v.poster = '/entry/mu.jpg'; v.src = v.dataset.src;
+    }
+    const first = entry.querySelector('.uk video'); first.poster = '/entry/uk.jpg'; first.src = first.dataset.src;
     const still = window.FX.still, sides = entry.querySelectorAll('[data-region]'), timers = [];
     addEventListener('keydown', (e) => { if (e.key === 'Escape' && entry.open) e.preventDefault(); }, true);
     entry.addEventListener('cancel', (e) => e.preventDefault());
@@ -330,7 +338,7 @@
     entry.showModal();
     const days = Math.ceil((new Date(new Date().getFullYear(), 11, 25) - new Date()) / 864e5);
     $('entry-count').textContent = days > 0 && days <= 60 ? `${days} ${days === 1 ? 'sleep' : 'sleeps'} to go` : 'now';
-    const films = entry.querySelectorAll('video'); if (!still) films.forEach((v) => v.play().catch(() => {})); // otherwise the still frame stays
+    const films = entry.querySelectorAll(solo ? '.uk video' : 'video'); if (!still) films.forEach((v) => v.play().catch(() => {})); // otherwise the still frame stays
     // the story: a whisper, the gift drops, the notification lands, then it opens up with the question
     const beats = [[0, () => entry.classList.add('tease')], [1100, () => { entry.classList.add('tease2'); box?.drop(); }], [3000, () => { entry.classList.add('ping'); box?.drop(); box?.buzz(); if (!still && navigator.userActivation?.hasBeenActive) navigator.vibrate?.([60, 50, 60]); }], [4100, () => entry.classList.add('ask')]];
     const skip = () => { timers.forEach(clearTimeout); beats.forEach(([, f]) => f()); entry.removeEventListener('pointerdown', skip); removeEventListener('keydown', skip); };
@@ -339,7 +347,7 @@
     const lean = (r) => { if (!entry.classList.contains('chosen')) entry.dataset.lean = r || ''; };
     sides.forEach((b) => { b.addEventListener('pointerenter', () => { lean(b.dataset.region); box?.buzz(); }); b.addEventListener('pointerleave', () => lean('')); b.addEventListener('focus', () => { if (b.matches(':focus-visible')) lean(b.dataset.region); }); });
     return new Promise((done) => sides.forEach((b) => b.addEventListener('click', () => {
-      window.AIR.setRegion(b.dataset.region); skip();
+      window.AIR.setRegion(b.dataset.region); try { sessionStorage.setItem('airSeen', '1'); } catch { /* ignore */ } skip();
       sides.forEach((x) => { x.disabled = true; });
       entry.classList.add('chosen', b.dataset.region); box?.open();
       setTimeout(done, still ? 0 : 1500); // let the gift burst before the shop starts loading
@@ -355,29 +363,35 @@
 
   async function init() {
     try {
-      if (!window.AIR.region) await welcome();
+      const q = new URLSearchParams(location.search), chosen = window.AIR.region;
+      let seen = ''; try { seen = sessionStorage.getItem('airSeen') || ''; } catch { /* ignore */ }
       cfg = await window.AIR.loadConfig();
+      const several = cfg.countries.length > 1;
+      // a link straight to a section, or the way back from payment, goes straight in
+      if (several ? !chosen : cfg.popup && !seen && !location.hash && !q.get('session_id') && !q.get('cancelled') && cfg.season !== 'winter') { await welcome(); if (several) cfg = await window.AIR.loadConfig(); }
     } catch {
       if (entry.open) entry.close();
-      document.body.innerHTML = '<p style="padding:40px;font-family:sans-serif">The voucher shop is waking up. Refresh in a few seconds.</p>';
+      $('buy').hidden = true; // prices and booking still show
       return;
     }
     brand = cfg.brand;
     applyBrand(brand);
     if (cfg.region === 'mu') islandWords();
+    $('from-line').hidden = cfg.countries.length < 2;
     $('from-where').textContent = `Visiting from ${cfg.region === 'mu' ? 'Mauritius' : 'the UK'}.`;
     $('money-sign').textContent = cfg.region === 'mu' ? 'Rs' : '£';
-    $('change-region').addEventListener('click', () => { try { sessionStorage.removeItem('airRegion'); } catch { /* ignore */ } location.href = '/'; });
+    $('change-region').addEventListener('click', () => { try { sessionStorage.removeItem('airRegion'); sessionStorage.removeItem('airSeen'); } catch { /* ignore */ } location.href = '/'; });
+    $('badge').textContent = cfg.season === 'winter' ? 'A.I.R Gift Vouchers' : 'A.I.R’s Festive Special';
     const copy = brand.seasonText[cfg.season];
     if (copy) { brand.headline = copy.headline; brand.intro = copy.intro; }
-    document.title = `${brand.name} Gift Vouchers`;
     $('logo').textContent = brand.initial || brand.name.charAt(0);
     $('shop-name').textContent = brand.name;
     $('shop-meta').textContent = brand.tagline;
     $('headline').innerHTML = brand.headline.split(' ').map((w, i) => `<span class="word" style="--i:${i}">${esc(w)}</span>`).join(' ');
-    $('how-sub').textContent = `The voucher arrives by email straight away and can be used any time in the next ${brand.validityMonths} months.`;
+    $('how-sub').textContent = `Buying takes under a minute. The voucher arrives by email straight away and lasts ${brand.validityMonths} months.`;
     $('intro').textContent = brand.intro;
-    $('foot').textContent = [brand.name, brand.phone, brand.website, 'Online gift vouchers'].filter(Boolean).join(' · ');
+    $('foot').textContent = [`${brand.name} Ltd`, brand.phone, brand.email, brand.website].filter(Boolean).join(' · ');
+    $('book-contact').innerHTML = [brand.phone && `<a href="tel:${esc(brand.phone.replace(/\s/g, ''))}">${esc(brand.phone)}</a>`, brand.email && `<a href="mailto:${esc(brand.email)}">${esc(brand.email)}</a>`].filter(Boolean).join('<br>');
     for (const id of ['custom', 'range']) { $(id).min = brand.customMin; $(id).max = brand.customMax; }
     $('custom-label').textContent = `${SEASON[cfg.season].slide}: ${money(brand.customMin)} to ${money(brand.customMax)}`;
     state.treatment = brand.treatments[0] || null;
@@ -387,7 +401,7 @@
 
     const bar = $('mode-bar');
     if (cfg.mode === 'demo') {
-      bar.innerHTML = '<b>Demo mode.</b> Payments are simulated and nothing is charged.';
+      bar.innerHTML = '<b>Nothing is charged.</b> Payment is simulated.';
       bar.hidden = false;
       $('secure').textContent = 'Demo mode: no card needed. In the live version payment is taken securely by Stripe.';
     } else if (cfg.mode === 'test') {
@@ -427,7 +441,7 @@
     buildOptions(); setAmount(state.amount); setTab('amount'); showStep(1, false);
     import(cfg.region === 'mu' ? '/mauritius.js' : '/london.js')
       .then((m) => m.start({ canvas: $('london'), hero: document.querySelector('.hero'), nav: $('places'), brand, season: cfg.season, saleOn: cfg.offers.length > 0, still: window.FX.still, isPaused: window.FX.isPaused }))
-      .catch((e) => { console.warn('3D scene unavailable:', e.message); $('places').hidden = true; }); // the night sky and shop still work
+      .catch((e) => { console.warn('3D scene unavailable:', e.message); $('places').hidden = true; $('badge').classList.remove('sr'); }); // the night sky and shop still work
     enter();
     const gift = $('hero-gift');
     gift.innerHTML = window.FX.giftHTML(cardHTML(brand, { value: state.amount, line: brand.spendLine, to: 'someone special', msg: SEASON[cfg.season].sample, expiresAt: oneYear() }), 'Unwrap the gift again');

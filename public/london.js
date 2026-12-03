@@ -338,6 +338,28 @@ function fireworks(scene) {
 }
 
 // ---------- start ----------
+// A.I.R's own banners: tall ones hanging from the buildings on both sides, and one across the street
+const cloths = [];
+function brandBanners(scene) {
+  const lines = SEASON === 'winter' ? ['A.I.R', 'Gift', 'Vouchers'] : ['A.I.R’s', 'Festive', 'Special'], iron = lam(0x14181c), gold = lam(0xd9ac55, { emissive: 0x4a3410 });
+  const [c, q] = canvas(512, 1280), g = q.createLinearGradient(0, 0, 512, 1280); g.addColorStop(0, '#c01a33'); g.addColorStop(1, '#7c0d20'); q.fillStyle = g; q.beginPath(); q.moveTo(0, 0); q.lineTo(512, 0); q.lineTo(512, 1280); q.lineTo(256, 1140); q.lineTo(0, 1280); q.closePath(); q.fill();
+  q.strokeStyle = '#f0cf86'; q.lineWidth = 12; q.beginPath(); q.moveTo(26, 26); q.lineTo(486, 26); q.lineTo(486, 1226); q.lineTo(256, 1100); q.lineTo(26, 1226); q.closePath(); q.stroke();
+  q.textAlign = 'center'; q.textBaseline = 'middle'; lines.forEach((l, i) => { let f = i ? 132 : 150; do { q.font = `${f}px Gloock, Georgia`; f -= 4; } while (q.measureText(l).width > 410); q.fillStyle = i ? '#fff3d4' : '#f7d894'; q.fillText(l, 256, 390 + i * 190); });
+  q.save(); q.translate(256, 180); q.strokeStyle = '#f7d894'; q.lineWidth = 9; q.lineCap = 'round'; for (let i = 0; i < 6; i++) { q.rotate(Math.PI / 3); q.beginPath(); q.moveTo(0, 0); q.lineTo(0, -82); q.moveTo(0, -48); q.lineTo(20, -68); q.moveTo(0, -48); q.lineTo(-20, -68); q.stroke(); } q.restore();
+  const mat = new THREE.MeshBasicMaterial({ map: tex(c), side: THREE.DoubleSide, transparent: true, alphaTest: 0.5, color: 0xded6ce });
+  for (const z of [-3, -14, -26, -39, -52]) for (const s of [-1, 1]) {
+    if (z === -3 && s < 0) continue; // the headline sits here
+    const x = z === -3 ? 8.3 : 9.1, top = z === -3 ? 11.9 : 12.4;
+    const geo = new THREE.PlaneGeometry(2.4, 6, 4, 14).translate(0, -3, 0), m = new THREE.Mesh(geo, mat); m.position.set(s * x, top, z); m.rotation.y = -s * 0.22; scene.add(m); cloths.push({ geo, o: z + s, base: geo.attributes.position.array.slice() });
+    const rod = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.1, 8), iron); rod.rotation.z = Math.PI / 2; rod.position.set(s * (x + 0.25), top + 0.05, z); const knob = new THREE.Mesh(new THREE.SphereGeometry(0.14, 12, 10), gold); knob.position.set(s * (x - 1.3), top + 0.05, z); scene.add(rod, knob);
+  }
+  if (!SALE) { // during the sale its own banners hang here
+    const [d, t] = canvas(1280, 180); t.fillStyle = '#a5152b'; t.fillRect(0, 0, 1280, 180); t.strokeStyle = '#f0cf86'; t.lineWidth = 8; t.strokeRect(10, 10, 1260, 160); t.fillStyle = '#fff3d4'; t.font = '104px Gloock, Georgia'; t.textAlign = 'center'; t.textBaseline = 'middle'; t.fillText(lines.join(' '), 640, 96);
+    const geo = new THREE.PlaneGeometry(13.6, 1.95, 24, 2), b = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex(d), side: THREE.DoubleSide, color: 0xded6ce })); b.position.set(0, 12.4, -16); scene.add(b); cloths.push({ geo, o: 3, base: geo.attributes.position.array.slice(), wide: true });
+  }
+}
+function sway(t) { for (const { geo, o, base, wide } of cloths) { const p = geo.attributes.position; for (let i = 0; i < p.count; i++) { const x = base[i * 3], y = base[i * 3 + 1], k = wide ? 0.12 : -y / 6 * 0.4; p.setZ(i, Math.sin(t * 1.7 + o + (wide ? x * 0.7 : y * 0.8)) * k); if (!wide) p.setX(i, x + Math.sin(t * 0.9 + o) * k * 0.22); } p.needsUpdate = true; } }
+
 export async function start({ canvas: cv, hero, nav, brand, season, saleOn, still, isPaused }) {
   SEASON = season; SALE = saleOn;
   await Promise.race([Promise.all([document.fonts.load('40px Gloock'), document.fonts.load('700 30px Figtree')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {});
@@ -347,7 +369,7 @@ export async function start({ canvas: cv, hero, nav, brand, season, saleOn, stil
   const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x1b2538, 0.0105);
   const cam = new THREE.PerspectiveCamera(46, 1, 0.3, 600);
   scene.add(new THREE.HemisphereLight(0x93aee0, 0x4a3524, 1.25)); const moonL = new THREE.DirectionalLight(0xa9c4ff, 0.8); moonL.position.set(6, 30, 12); scene.add(moonL);
-  const santa = sky(scene); skyline(scene); const clock = bigBen(scene), eye = londonEye(scene); buildings(scene, brand); const mirror = ground(scene); furniture(scene); overheadLights(scene);
+  const santa = sky(scene); skyline(scene); const clock = bigBen(scene), eye = londonEye(scene); buildings(scene, brand); const mirror = ground(scene); furniture(scene); overheadLights(scene); brandBanners(scene);
   const boom = season === 'newyear' ? fireworks(scene) : () => {};
   const cars = vehicles(scene), walk = people(scene); snowfall(scene, phone ? 900 : 2000);
   const composer = new EffectComposer(renderer); composer.addPass(new RenderPass(scene, cam)); const bloom = new UnrealBloomPass(new THREE.Vector2(256, 256), 0.26, 0.5, 0.92); composer.addPass(bloom); composer.addPass(new OutputPass());
@@ -375,7 +397,7 @@ export async function start({ canvas: cv, hero, nav, brand, season, saleOn, stil
   }
   let time = 4, last = 0, raf = 0, running = false, seen = true, slow = 0, frames = 0, lastBusZ = null;
   function draw(dt) {
-    time += dt; cars.move(time); walk(time); eye(time); santa(time); boom(time); clock(); twinkles.forEach((m) => { m.uniforms.t.value = time; });
+    time += dt; cars.move(time); walk(time); eye(time); santa(time); boom(time); clock(); sway(time); twinkles.forEach((m) => { m.uniforms.t.value = time; });
     target(time); const k = 1 - Math.exp(-dt * (views[view].bus ? 2.6 : 1.5));
     // when the ridden bus loops back to the start of the street, cut rather than fly backwards
     if (views[view].bus && lastBusZ !== null && rider.g.position.z - lastBusZ > 40) { cam.position.copy(P); look.copy(T); } lastBusZ = rider.g.position.z;

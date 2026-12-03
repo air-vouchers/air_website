@@ -59,19 +59,38 @@
     if (i >= 0) sales[i] = s; else sales.unshift(s);
   }
 
-  function connect() {
-    if (es) es.close();
-    es = new EventSource(`/api/owner/stream?pin=${encodeURIComponent(pin)}`);
-    es.onopen = () => { $('live').classList.remove('off'); $('live-text').textContent = 'Live'; };
-    es.onerror = () => { $('live').classList.add('off'); $('live-text').textContent = 'Reconnecting…'; };
-    es.addEventListener('sale', (e) => {
-      const s = JSON.parse(e.data);
-      upsert(s); renderTable(s.code); renderStats(true); toast(s);
-    });
-    es.addEventListener('redeemed', (e) => {
-      const s = JSON.parse(e.data);
-      upsert(s); renderTable(); renderStats(false);
-    });
+  // live updates. The PIN goes in a header, never in the web address (addresses end up in logs).
+  async function connect() {
+    if (es) es.abort();
+    const mine = es = new AbortController();
+    const on = {
+      sale: (s) => { upsert(s); renderTable(s.code); renderStats(true); toast(s); },
+      redeemed: (s) => { upsert(s); renderTable(); renderStats(false); },
+    };
+    for (let first = true; !mine.signal.aborted; first = false) {
+      try {
+        const res = await fetch('/api/owner/stream', { headers: { 'x-owner-pin': pin }, signal: mine.signal });
+        if (res.status === 401 || res.status === 503) break;
+        if (!res.ok) throw new Error();
+        $('live').classList.remove('off'); $('live-text').textContent = 'Live';
+        if (!first) { sales = (await authed('/api/owner/sales')).sales; renderTable(); renderStats(false); } // anything missed
+        const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
+        for (let buf = ''; ;) {
+          const { value, done } = await reader.read();
+          if (done) break;
+          buf += value;
+          const parts = buf.split('\n\n'); buf = parts.pop();
+          for (const p of parts) {
+            const ev = /^event: (.+)$/m.exec(p), data = /^data: (.+)$/m.exec(p);
+            if (ev && data && on[ev[1]]) on[ev[1]](JSON.parse(data[1]));
+          }
+        }
+      } catch { /* try again below */ }
+      if (mine.signal.aborted) return;
+      $('live').classList.add('off'); $('live-text').textContent = 'Reconnecting…';
+      await new Promise((r) => setTimeout(r, 3000));
+    }
+    $('live').classList.add('off'); $('live-text').textContent = 'Sign in again';
   }
 
   async function redeem(code) {

@@ -1,10 +1,14 @@
 {
   "name": "A.I.R Development Consultancy",
   "initial": "A",
-  "tagline": "Digital gift vouchers for shops, salons, restaurants and bakeries",
+  "tagline": "Online gift vouchers for UK businesses",
   "pdfTagline": "DIGITAL GIFT VOUCHERS",
-  "headline": "Give something they'll truly love this Christmas",
-  "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months.",
+  "headline": "Be the gift they give this Christmas",
+  "intro": "Sell your own branded gift vouchers online. Customers pay, the voucher lands in their inbox, and the money goes straight to you.",
+  "countries": [
+    "uk"
+  ],
+  "openingPopup": false,
   "season": "auto",
   "seasonStarts": {
     "christmas": "11-01",
@@ -14,16 +18,16 @@
   },
   "seasonText": {
     "sale": {
-      "headline": "One last lovely gift before the year ends",
-      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+      "headline": "Be the gift they wish they’d unwrapped",
+      "intro": "Sell your own branded gift vouchers online. Customers pay, the voucher lands in their inbox, and the money goes straight to you."
     },
     "newyear": {
-      "headline": "Start their new year with a treat",
-      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, so it's never too late to say Happy New Year."
+      "headline": "Be the treat that starts their year",
+      "intro": "Sell your own branded gift vouchers online. Customers pay, the voucher lands in their inbox, and the money goes straight to you."
     },
     "winter": {
-      "headline": "Give them something to look forward to",
-      "intro": "Buy a gift voucher in under a minute. It arrives by email straight away, ready to print or forward. Valid for 12 months."
+      "headline": "Be the gift they give all year",
+      "intro": "Sell your own branded gift vouchers online. Customers pay, the voucher lands in their inbox, and the money goes straight to you."
     }
   },
   "sale": {

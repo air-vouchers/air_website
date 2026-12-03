@@ -17,7 +17,7 @@
   async function init() {
     let cfg;
     try { window.AIR.setRegion((await api(`/api/voucher/${encodeURIComponent(code)}`)).region); } catch { /* shown below */ }
-    try { cfg = await window.AIR.loadConfig(); } catch { return; }
+    try { cfg = await window.AIR.loadConfig(true); } catch { return; }
     const brand = cfg.brand;
     applyBrand(brand);
     document.title = `${brand.name} Gift Voucher`;
