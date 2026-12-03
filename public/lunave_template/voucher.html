@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gift Card</title>
+<link rel="icon" href="/lunave_template/img/icon.svg" type="image/svg+xml">
+<link href="/lunave_template/fonts/fonts.css" rel="stylesheet">
+<link rel="stylesheet" href="/lunave_template/styles.css"><link rel="stylesheet" href="/lunave_template/lunave.css">
+</head>
+<body class="night">
+<svg class="lights" aria-hidden="true"></svg><canvas class="snow" aria-hidden="true"></canvas>
+<main class="check-page">
+  <div class="shop-meta" id="brand-name">Gift card</div>
+  <h1>Your gift card</h1>
+  <div id="card"></div>
+  <div id="status"></div>
+  <div class="row-btns" id="actions" hidden>
+    <a class="ghost" id="pdf" href="#" target="_blank" rel="noopener">Open PDF</a>
+    <a class="pay-btn" id="shop" href="/lunave_template">Buy another gift card</a>
+  </div>
+  <div class="redeem staff" id="staff" hidden>
+    <div class="staff-title">Staff only: redeem this gift card</div>
+    <div class="redeem-row">
+      <label for="pin" class="sr">Staff PIN</label>
+      <input type="password" id="pin" placeholder="PIN" autocomplete="off" style="max-width:140px">
+      <button class="btn" type="button" id="rbtn">Redeem now</button>
+    </div>
+    <div class="redeem-msg" id="rmsg" role="status"></div>
+  </div>
+</main>
+<script src="/lunave_template/common.js"></script>
+<script src="/lunave_template/fx.js"></script>
+<script src="/lunave_template/voucher.js"></script>
+</body>
+</html>
