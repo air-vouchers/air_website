@@ -45,7 +45,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--v-gold);outline-off
 .motion:hover{background:#fff2}
 .hero-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:80px;align-items:center;padding-top:40px}
 .countdown{font:600 clamp(25px,2.6vw,32px)/1 var(--hand);color:var(--v-amount);margin-bottom:16px}
-.hero h1{font-size:clamp(40px,5.5vw,72px);line-height:1.03;letter-spacing:-.015em}
+.hero .headline{font-family:var(--display);font-weight:400;margin:0;text-wrap:balance;font-size:clamp(40px,5.5vw,72px);line-height:1.03;letter-spacing:-.015em}
 .word{display:inline-block;animation:word .9s var(--ease) both;animation-delay:calc(var(--i)*70ms + 150ms)}
 @keyframes word{from{opacity:0;transform:translateY(.5em) rotate(3deg);filter:blur(6px)}}
 .hero-intro{font-size:18px;max-width:46ch;margin:22px 0 28px;color:var(--v-soft);animation:rise .8s .7s both}
@@ -54,7 +54,7 @@ button{cursor:pointer}:focus-visible{outline:3px solid var(--v-gold);outline-off
 @keyframes rise{from{opacity:0;transform:translateY(18px)}}
 
 .bank{position:absolute;left:0;bottom:-1px;width:100%;height:74px;fill:var(--frost);z-index:2}
-.hero h1,.hero-intro,.countdown,.shop-name,.shop-meta{text-shadow:0 2px 18px #000b}
+.hero .headline,.hero-intro,.countdown,.shop-name,.shop-meta{text-shadow:0 2px 18px #000b}
 .hero .hero-intro,.hero .shop-meta{color:#f3eee4;opacity:1}
 .places{display:flex;flex-wrap:wrap;gap:6px 28px;margin-top:52px}
 .places button{border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;color:#f3eee4;position:relative;text-shadow:0 1px 10px #000}
@@ -220,7 +220,7 @@ input[type=range]::-moz-range-thumb{width:64px;height:46px;border:0;border-radiu
 .room .err{color:#ffd0b5}.room .paper .err{color:var(--warn)}.room .secure{color:#eed5cf;margin-top:0}.room [aria-invalid=true]{outline:3px solid #ffb38f}.room .ghost{padding-inline:26px}
 .sound{flex:none;margin:0}
 .flyer{position:fixed;z-index:30;pointer-events:none;margin:0}
-@media(min-width:901px){.hero{min-height:max(100svh,760px)}.hero .gift{max-width:330px;margin:150px 0 0 auto}.hero h1{font-size:clamp(36px,4.7vw,66px)}}
+@media(min-width:901px){.hero{min-height:max(100svh,760px)}.hero .gift{max-width:330px;margin:150px 0 0 auto}.hero .headline{font-size:clamp(36px,4.7vw,66px)}}
 @media(max-width:900px){.shade{background:linear-gradient(#040a14c4,#040a14b0 46%,#040a1440 56%,#040a1499 82%)}.places{gap:4px 22px;margin-top:36px;justify-content:center}}
 @media(max-width:900px){.room{padding:100px 0 130px}.room-grid{grid-template-columns:minmax(0,1fr);gap:30px}.stage{margin-top:10px}.tree-box{height:470px}.stage .tilt{z-index:2;width:min(88%,360px);margin-bottom:14px}.stage .voucher{padding:5%}}
 @media(max-width:560px){.offer{width:44px;height:44px;font-size:17px;right:-4px;top:-22px}.offer small{font-size:11px}.theme-pick{display:block;margin:6px 0 0}.shelf{min-height:170px}.pbox{height:calc(var(--h)*.8)}.named .present::after{top:calc(34px + var(--h)*.8)}.shelf.named{grid-template-columns:1fr 1fr;row-gap:30px}.ptag{font-size:17px;padding:4px 6px}.paper{padding:38px 18px 22px 58px}.line{grid-template-columns:1fr}.line .field-err{grid-column:1}.routes{gap:10px}.sleigh{grid-template-columns:1fr 104px;gap:10px 14px}.room-head{align-items:flex-start}.step-nav .ghost{padding-inline:18px}.step-nav .pay-btn{padding:15px 10px;font-size:16px}.trail button{font-size:14px}}
@@ -418,3 +418,7 @@ html{scroll-padding-top:84px}
 .time-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}@media(max-width:700px){.time-grid{grid-template-columns:repeat(4,1fr);gap:6px}}.times{display:block}.times legend small{font:400 15px/1 var(--body);color:#53625c;margin-left:8px}.days input:disabled+span,.times input:disabled+span{opacity:.5;text-decoration:line-through;cursor:not-allowed;transform:none!important;background:#eee8da!important}.days p{grid-column:1/-1}
 .badge.sr{padding:0;margin:0}
 @media(max-width:700px){.badge.sr{position:static;width:auto;height:auto;overflow:visible;padding:10px 34px 12px 22px;margin-bottom:24px;clip-path:polygon(0 0,100% 0,calc(100% - 16px) 50%,100% 100%,0 100%)}}
+
+.shop-h1{font:inherit;margin:0;line-height:inherit}.shop-h1>span{display:block}
+.foot-links{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 14px;padding:0;list-style:none}.foot-links a{color:inherit}.foot-links li:first-child a{color:var(--v-gold);text-decoration:none}
+@media(max-width:700px){.shop-h1 .shop-meta{display:block;font-size:12px}}

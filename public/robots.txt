@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /owner
+Disallow: /bookings
+
+Sitemap: https://www.airdevconsultancy.co.uk/sitemap.xml
